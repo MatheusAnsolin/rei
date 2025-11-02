@@ -554,6 +554,75 @@
       "grandTotal": 12,
       "orderDate": "2025-10-30T21:33:04.296Z",
       "status": "Confirmado"
+    },
+    {
+      "id": "b51e",
+      "items": [
+        {
+          "product": {
+            "id": "3",
+            "category": "Copos",
+            "name": "Copo 500ml",
+            "imageUrl": "assets/acai.png",
+            "price": 18,
+            "description": "Três acompanhamentos",
+            "limit": 3
+          },
+          "selectedCalda": {
+            "id": "1",
+            "name": "Açaí"
+          },
+          "selectedExtras": {},
+          "selectedAcompanhamentos": {},
+          "totalPrice": 24
+        }
+      ],
+      "grandTotal": 24,
+      "orderDate": "2025-10-30T22:12:31.821Z",
+      "status": "Confirmado"
+    },
+    {
+      "id": "998f",
+      "items": [
+        {
+          "product": {
+            "id": "1",
+            "category": "Copos",
+            "name": "Copo 200ml",
+            "imageUrl": "assets/acai.png",
+            "price": 8,
+            "description": "Dois acompanhamentos",
+            "limit": 2
+          },
+          "selectedCalda": {
+            "id": "2",
+            "name": "Caramelo"
+          },
+          "selectedExtras": {},
+          "selectedAcompanhamentos": {},
+          "totalPrice": 12
+        },
+        {
+          "product": {
+            "id": "5",
+            "category": "Barcas",
+            "name": "Barca 700g",
+            "price": 16,
+            "description": "até quatro acompanhamentos",
+            "limit": 4
+          },
+          "selectedCalda": {
+            "id": "1",
+            "name": "Açaí"
+          },
+          "selectedExtras": {},
+          "selectedAcompanhamentos": {},
+          "totalPrice": 24
+        }
+      ],
+      "grandTotal": 36,
+      "orderDate": "2025-10-30T22:13:45.144Z",
+      "status": "Confirmado"
     }
   ]
 }
