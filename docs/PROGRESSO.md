@@ -1,10 +1,10 @@
 # Progresso: v1.0
-Atualizado: 2026-12-22 13:00
+Atualizado: 2026-12-22 13:20
 
 ## Estado atual
-Em andamento: fundação concluída; próximo é o CA-03 (schema Prisma + seed).
+Em andamento: CA-05 (OpenAPI exportado + tipos no web).
 Último "deploy": nenhum ambiente publicado ainda (a demo por túnel é o CA-44).
-CI: `api1` verde (verify + docker/smoke); `rei` aguardando o primeiro run.
+CI: `api1` verde; `rei` verde (verify + e2e integrado, run 51101372945).
 
 ## Ordem planejada (dependências)
 1. API: CA-03 schema/seed → CA-05 OpenAPI + tipos → CA-10, CA-11 → CA-13, CA-21 → CA-12 → CA-14 → CA-30 → CA-31, CA-32 → CA-33, CA-34 → CA-37
@@ -14,8 +14,8 @@ CI: `api1` verde (verify + docker/smoke); `rei` aguardando o primeiro run.
 ## Critérios
 ### Fundação
 - [x] CA-01 `[api]`: commit `1becbf4` (api1); `npm run verify` verde local e no CI (run 51099166862: verify + docker)
-- [~] CA-02 `[web]`: verify e e2e integrado verdes localmente; falta o primeiro CI verde
-- [ ] CA-03 `[api]` schema + migrations + seed
+- [x] CA-02 `[web]`: verify + e2e integrado verdes local e no CI (run 51101372945)
+- [x] CA-03 `[api]`: migration `20261222155353_inicial`, seed idempotente (`prisma/seed.ts`), e2e `test/seed.e2e-spec.ts`; seed validado também no container
 - [x] CA-04 `[api]`: `/health` sem banco, `/health/ready` com banco, logs JSON (pino) com `x-request-id` e sem dados pessoais; e2e `test/health.e2e-spec.ts`
 - [ ] CA-05 OpenAPI exportado + tipos no web
 
@@ -37,6 +37,8 @@ CI: `api1` verde (verify + docker/smoke); `rei` aguardando o primeiro run.
 - O `api1` mantém a branch `master` (não renomeada, para não mexer nas configurações do GitHub).
 - Removidos do scaffold: `@nestjs/mau`/script de deploy do Mau (nuvem paga do Nest), menções ao NestJS Observe (telemetria paga) e as skills de agente instaladas pelo `prisma init` e pela CLI do Nest.
 - Postgres local na porta **5433**, com bancos `rei` (dev) e `rei_test` (e2e).
+- Banco de teste: o Prisma bloqueia `migrate reset` quando chamado por agente de IA. Não contornado; o e2e usa `migrate deploy` + `TRUNCATE` + seed, com trava que só aceita bancos `*_test`.
+- Seed: produção exige `ADMIN_EMAIL`/`ADMIN_PASSWORD`; local usa `admin@rei.local` / `acai-dev-123`. Preços da Barca 700 g (R$ 28) e do Sorvete 1 L (R$ 25) são fictícios (o legado tinha preços repetidos).
 - Paleta visual própria (açaí roxo + acento verde): os CSS de tokens do legado estavam vazios.
 
 ## Diário curto
