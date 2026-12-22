@@ -106,6 +106,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cria o pedido. Preços e totais são sempre recalculados no servidor (RN-10). */
+        post: operations["PedidosController_criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/acompanhar/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Acompanhamento do pedido pelo link do cliente (RN-22). */
+        get: operations["PedidosController_acompanhar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -167,8 +201,26 @@ export interface components {
             precoCentavos: number;
         };
         AcompanhamentoDto: {
-            id: number;
-            nome: string;
+            /** @enum {string} */
+            status: "AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO";
+            /** @enum {string} */
+            modalidade: "ENTREGA" | "RETIRADA";
+            /** @enum {string} */
+            formaPagamento: "PIX_AGORA" | "PIX_NO_RECEBIMENTO" | "CARTAO_NO_RECEBIMENTO" | "DINHEIRO_NO_RECEBIMENTO";
+            trocoParaCentavos: number | null;
+            /** @description Só enquanto aguarda o pagamento. */
+            pixPayload: string | null;
+            /** Format: date-time */
+            pagamentoExpiraEm: string | null;
+            /** Format: date-time */
+            criadoEm: string;
+            codigo: string;
+            itens: components["schemas"]["ItemAcompanhamentoDto"][];
+            subtotalCentavos: number;
+            descontoCentavos: number;
+            taxaEntregaCentavos: number;
+            totalCentavos: number;
+            historico: components["schemas"]["EventoStatusDto"][];
         };
         RegrasMontagemDto: {
             extrasContamNoLimite: boolean;
@@ -204,6 +256,94 @@ export interface components {
             id: number;
             nome: string;
             taxaCentavos: number;
+        };
+        ClienteDto: {
+            nome: string;
+            /** @description WhatsApp com DDD, com ou sem máscara. */
+            telefone: string;
+        };
+        EnderecoEntradaDto: {
+            cep: string;
+            rua: string;
+            numero: string;
+            complemento?: string;
+            referencia?: string;
+            /** @description Bairro atendido (de `GET /cep/:cep` ou escolhido em `GET /bairros`). */
+            bairroId: number;
+        };
+        AdicionalEscolhidoDto: {
+            adicionalId: number;
+            quantidade: number;
+        };
+        ItemPedidoEntradaDto: {
+            produtoId: number;
+            quantidade: number;
+            /** @description Caldas, extras e acompanhamentos; o servidor classifica pelo cardápio. */
+            adicionais: components["schemas"]["AdicionalEscolhidoDto"][];
+            observacao?: string;
+        };
+        CriarPedidoDto: {
+            /** @enum {string} */
+            modalidade: "ENTREGA" | "RETIRADA";
+            /** @enum {string} */
+            formaPagamento: "PIX_AGORA" | "PIX_NO_RECEBIMENTO" | "CARTAO_NO_RECEBIMENTO" | "DINHEIRO_NO_RECEBIMENTO";
+            /** @description Só para dinheiro: valor da nota para troco (RN-35). */
+            trocoParaCentavos?: number;
+            cliente: components["schemas"]["ClienteDto"];
+            /** @description Obrigatório na entrega. */
+            endereco?: components["schemas"]["EnderecoEntradaDto"];
+            itens: components["schemas"]["ItemPedidoEntradaDto"][];
+        };
+        PedidoCriadoDto: {
+            /** @enum {string} */
+            status: "AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO";
+            /** @description "Pix copia e cola" (BR Code), só com Pix agora. */
+            pixPayload: string | null;
+            /** Format: date-time */
+            pagamentoExpiraEm: string | null;
+            /** @description Código curto para falar com a loja, ex.: RA-4821. */
+            codigo: string;
+            /** @description Token do link de acompanhamento (`/acompanhar/:token`). */
+            token: string;
+            subtotalCentavos: number;
+            descontoCentavos: number;
+            taxaEntregaCentavos: number;
+            totalCentavos: number;
+        };
+        ErroCampoDto: {
+            /** @description Caminho do campo, ex.: `cliente.telefone`, `itens[0].adicionais`. */
+            campo: string;
+            mensagem: string;
+        };
+        ErroRegraDto: {
+            statusCode: number;
+            error: string;
+            /** @description Primeira mensagem, pronta para exibir. */
+            message: string;
+            erros: components["schemas"]["ErroCampoDto"][];
+        };
+        AdicionalAcompanhamentoDto: {
+            /** @enum {string} */
+            tipo: "CALDA" | "EXTRA" | "ACOMPANHAMENTO";
+            nome: string;
+            quantidade: number;
+            precoCentavos: number;
+        };
+        ItemAcompanhamentoDto: {
+            observacao: string | null;
+            produtoNome: string;
+            quantidade: number;
+            precoUnitarioCentavos: number;
+            subtotalCentavos: number;
+            adicionais: components["schemas"]["AdicionalAcompanhamentoDto"][];
+        };
+        EventoStatusDto: {
+            /** @enum {string} */
+            status: "AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO";
+            /** Format: date-time */
+            em: string;
+            /** @description Motivo de recusa ou cancelamento. */
+            motivo: string | null;
         };
     };
     responses: never;
@@ -327,6 +467,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BairroPublicoDto"][];
                 };
+            };
+        };
+    };
+    PedidosController_criar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CriarPedidoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoCriadoDto"];
+                };
+            };
+            /** @description Regra de negócio violada */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroRegraDto"];
+                };
+            };
+        };
+    };
+    PedidosController_acompanhar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcompanhamentoDto"];
+                };
+            };
+            /** @description Token inexistente */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

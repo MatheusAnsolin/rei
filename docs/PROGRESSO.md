@@ -2,7 +2,7 @@
 Atualizado: 2026-12-22 14:00
 
 ## Estado atual
-Em andamento: CA-12 (POST /pedidos).
+Em andamento: CA-30 (login da loja).
 Último "deploy": nenhum ambiente publicado ainda (a demo por túnel é o CA-44).
 CI: `api1` verde (run 51115694407: verify + docker); `rei` verde (run 51113720011).
 
@@ -24,7 +24,8 @@ CI: `api1` verde (run 51115694407: verify + docker); `rei` verde (run 5111372001
 - [x] CA-11 `[api]`: `GET /loja/status` (RN-15, fuso `America/Sao_Paulo`, "fechar agora"); unit `src/loja/funcionamento.spec.ts` + e2e `test/loja-status.e2e-spec.ts`; commit `b4211b6`
 - [x] CA-13 `[api]`: `gerarPayloadPix` (EMV-MPM, CRC16 conferido com o exemplo do manual do BCB); unit `src/pix/brcode.spec.ts`; commit `5d0c010`
 - [x] CA-21 `[api]`: `GET /cep/:cep` (ViaCEP, timeout 3 s, cache 24 h, nunca 5xx, sinônimos de bairro, cidade/UF configuráveis) e `GET /bairros`; e2e `test/cep.e2e-spec.ts` (ViaCEP simulado); commit `5d0c010`
-- [ ] CA-12 · [ ] CA-14
+- [x] CA-12 `[api]`: `POST /pedidos` (src/pedidos); unit `calculo.spec.ts` (regras e exemplos das RNs) + e2e `test/pedidos.e2e-spec.ts` com tabela de casos válidos/inválidos; 422 = `{ message, erros: [{campo, mensagem}] }`
+- [x] CA-14 `[api]`: `GET /acompanhar/:token` (token de 192 bits, sem telefone/endereço, 404 se inexistente); e2e no mesmo arquivo
 - [ ] CA-15 · [ ] CA-16 · [ ] CA-17 · [ ] CA-18 · [ ] CA-19 · [ ] CA-20
 
 ### Loja
@@ -45,6 +46,9 @@ CI: `api1` verde (run 51115694407: verify + docker); `rei` verde (run 5111372001
 - Seed: produção exige `ADMIN_EMAIL`/`ADMIN_PASSWORD`; local usa `admin@rei.local` / `acai-dev-123`. Preços da Barca 700 g (R$ 28) e do Sorvete 1 L (R$ 25) são fictícios (o legado tinha preços repetidos).
 - `Relogio` injetável (`src/common/relogio.ts`): os e2e usam relógio fixo (terça 22/12/2026 19:00 SP) para regras de horário.
 - CI do api1 falhou no CA-05 (`openapi:check` sem `.env`); corrigido com `src/openapi-env.ts` importado primeiro (commit de fix).
+- ValidationPipe descarta campos desconhecidos (antes rejeitava com 400): o exemplo da RN-10 pede que um `total` do navegador seja ignorado.
+- 422 traz todos os erros do formulário de uma vez (`erros[]` com o caminho do campo) para o checkout marcar cada campo (CA-18); loja fechada responde só esse erro.
+- Telefone: aceita celular (11 dígitos, começa com 9) e fixo (10 dígitos), com ou sem +55/0.
 - Paleta visual própria (açaí roxo + acento verde): os CSS de tokens do legado estavam vazios.
 
 ## Diário curto
