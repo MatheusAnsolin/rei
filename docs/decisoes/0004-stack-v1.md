@@ -1,6 +1,6 @@
 # 0004: Stack da v1 (reescrita do zero)
 Data: 2026-12-21
-Status: aceita
+Status: aceita (versões ajustadas pela 0011)
 Decidido por: Claude, com delegação explícita do Matheus ("seguir recomendação nova, padrões de mercado")
 
 ## Contexto

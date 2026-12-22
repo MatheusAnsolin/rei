@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+coverage
+*.local
+.env
+*.tsbuildinfo
+playwright-report
+test-results
+blob-report
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.log

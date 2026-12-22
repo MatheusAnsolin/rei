@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+/* Identidade visual: açaí (roxo profundo) com acento verde-folha. */
+@theme {
+  --color-acai-50: #f7f1fa;
+  --color-acai-100: #ecdff3;
+  --color-acai-200: #d9bfe6;
+  --color-acai-500: #7b2d8e;
+  --color-acai-600: #66237a;
+  --color-acai-700: #521b63;
+  --color-acai-900: #2e0d39;
+  --color-folha-500: #3f9142;
+  --color-folha-600: #2f7432;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-acai-50 text-acai-900 antialiased;
+}
