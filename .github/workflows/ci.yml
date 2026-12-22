@@ -45,6 +45,11 @@ jobs:
           cache-dependency-path: rei/package-lock.json
       - run: npm ci
         working-directory: rei
+      - name: Tipos da API em dia com o openapi.json do api1
+        working-directory: rei
+        env:
+          API_DIR: ${{ github.workspace }}/api1
+        run: npm run api:types -- --check
       - run: npx playwright install --with-deps chromium
         working-directory: rei
       - name: e2e (web + API real + Postgres)

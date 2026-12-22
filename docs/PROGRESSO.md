@@ -1,8 +1,8 @@
 # Progresso: v1.0
-Atualizado: 2026-12-22 13:20
+Atualizado: 2026-12-22 13:50
 
 ## Estado atual
-Em andamento: CA-05 (OpenAPI exportado + tipos no web).
+Em andamento: CA-10 (GET /cardapio).
 Último "deploy": nenhum ambiente publicado ainda (a demo por túnel é o CA-44).
 CI: `api1` verde; `rei` verde (verify + e2e integrado, run 51101372945).
 
@@ -17,7 +17,7 @@ CI: `api1` verde; `rei` verde (verify + e2e integrado, run 51101372945).
 - [x] CA-02 `[web]`: verify + e2e integrado verdes local e no CI (run 51101372945)
 - [x] CA-03 `[api]`: migration `20261222155353_inicial`, seed idempotente (`prisma/seed.ts`), e2e `test/seed.e2e-spec.ts`; seed validado também no container
 - [x] CA-04 `[api]`: `/health` sem banco, `/health/ready` com banco, logs JSON (pino) com `x-request-id` e sem dados pessoais; e2e `test/health.e2e-spec.ts`
-- [ ] CA-05 OpenAPI exportado + tipos no web
+- [x] CA-05: `api1/openapi.json` (checado no `verify` do api1) → `rei/src/api/schema.d.ts` via `npm run api:types` (checado no CI do rei); cliente `openapi-fetch` em `src/lib/api.ts`
 
 ### Cliente
 - [ ] CA-10 · [ ] CA-11 · [ ] CA-12 · [ ] CA-13 · [ ] CA-14 · [ ] CA-21

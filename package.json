@@ -15,7 +15,8 @@
     "verify": "npm run lint && npm run test && npm run build",
     "e2e": "node scripts/e2e.mjs",
     "e2e:down": "node scripts/e2e.mjs down",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "api:types": "node scripts/api-types.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
