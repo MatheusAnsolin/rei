@@ -1,10 +1,10 @@
 # Progresso: v1.0
-Atualizado: 2026-12-22 13:50
+Atualizado: 2026-12-22 14:00
 
 ## Estado atual
-Em andamento: CA-10 (GET /cardapio).
+Em andamento: CA-12 (POST /pedidos).
 Último "deploy": nenhum ambiente publicado ainda (a demo por túnel é o CA-44).
-CI: `api1` verde; `rei` verde (verify + e2e integrado, run 51101372945).
+CI: `api1` verde (run 51115694407: verify + docker); `rei` verde (run 51113720011).
 
 ## Ordem planejada (dependências)
 1. API: CA-03 schema/seed → CA-05 OpenAPI + tipos → CA-10, CA-11 → CA-13, CA-21 → CA-12 → CA-14 → CA-30 → CA-31, CA-32 → CA-33, CA-34 → CA-37
@@ -20,7 +20,11 @@ CI: `api1` verde; `rei` verde (verify + e2e integrado, run 51101372945).
 - [x] CA-05: `api1/openapi.json` (checado no `verify` do api1) → `rei/src/api/schema.d.ts` via `npm run api:types` (checado no CI do rei); cliente `openapi-fetch` em `src/lib/api.ts`
 
 ### Cliente
-- [ ] CA-10 · [ ] CA-11 · [ ] CA-12 · [ ] CA-13 · [ ] CA-14 · [ ] CA-21
+- [x] CA-10 `[api]`: `GET /cardapio` (só ativos, ordenados, centavos, regras de montagem); e2e `test/cardapio.e2e-spec.ts`; commit `b4211b6`
+- [x] CA-11 `[api]`: `GET /loja/status` (RN-15, fuso `America/Sao_Paulo`, "fechar agora"); unit `src/loja/funcionamento.spec.ts` + e2e `test/loja-status.e2e-spec.ts`; commit `b4211b6`
+- [x] CA-13 `[api]`: `gerarPayloadPix` (EMV-MPM, CRC16 conferido com o exemplo do manual do BCB); unit `src/pix/brcode.spec.ts`; commit `5d0c010`
+- [x] CA-21 `[api]`: `GET /cep/:cep` (ViaCEP, timeout 3 s, cache 24 h, nunca 5xx, sinônimos de bairro, cidade/UF configuráveis) e `GET /bairros`; e2e `test/cep.e2e-spec.ts` (ViaCEP simulado); commit `5d0c010`
+- [ ] CA-12 · [ ] CA-14
 - [ ] CA-15 · [ ] CA-16 · [ ] CA-17 · [ ] CA-18 · [ ] CA-19 · [ ] CA-20
 
 ### Loja
@@ -39,8 +43,11 @@ CI: `api1` verde; `rei` verde (verify + e2e integrado, run 51101372945).
 - Postgres local na porta **5433**, com bancos `rei` (dev) e `rei_test` (e2e).
 - Banco de teste: o Prisma bloqueia `migrate reset` quando chamado por agente de IA. Não contornado; o e2e usa `migrate deploy` + `TRUNCATE` + seed, com trava que só aceita bancos `*_test`.
 - Seed: produção exige `ADMIN_EMAIL`/`ADMIN_PASSWORD`; local usa `admin@rei.local` / `acai-dev-123`. Preços da Barca 700 g (R$ 28) e do Sorvete 1 L (R$ 25) são fictícios (o legado tinha preços repetidos).
+- `Relogio` injetável (`src/common/relogio.ts`): os e2e usam relógio fixo (terça 22/12/2026 19:00 SP) para regras de horário.
+- CI do api1 falhou no CA-05 (`openapi:check` sem `.env`); corrigido com `src/openapi-env.ts` importado primeiro (commit de fix).
 - Paleta visual própria (açaí roxo + acento verde): os CSS de tokens do legado estavam vazios.
 
 ## Diário curto
 - 2026-12-21: análise do legado, regras, ADRs 0001–0007, especificação v1.0.
 - 2026-12-22: ADRs 0008–0010 (Pix nas duas modalidades, VPS + demo por túnel, endereço por CEP); v1.0 aprovada. Tag `legado-2025` nos dois repos e remoção do código antigo. Fundação: API (NestJS 12, Prisma 7, compose, Dockerfile, CI verde) e web (React 19, Vite 8, Tailwind 4, Vitest, Playwright com e2e integrado contra a API em container, axe sem violações graves).
+- 2026-12-22 (tarde): CA-05 a CA-21 da API (cardápio, status da loja, Pix BR Code, CEP).

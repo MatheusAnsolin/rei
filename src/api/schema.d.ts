@@ -38,6 +38,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loja/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loja aberta ou fechada agora e o próximo horário de abertura (RN-15). */
+        get: operations["LojaController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cardapio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cardápio público com as regras de montagem vigentes. */
+        get: operations["CardapioController_publico"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cep/{cep}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Endereço do CEP e o bairro atendido correspondente (ADR 0010). */
+        get: operations["CepController_consultar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bairros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bairros atendidos e taxas (para a escolha manual no checkout). */
+        get: operations["CepController_bairros"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -57,6 +125,85 @@ export interface components {
              * @enum {string}
              */
             db: "ok";
+        };
+        LojaStatusDto: {
+            /** @enum {string|null} */
+            motivo: "FORA_DO_HORARIO" | "FECHADA_MANUALMENTE" | "SEM_HORARIOS" | null;
+            /**
+             * Format: date-time
+             * @description Próxima abertura (ISO 8601), quando fechada por horário.
+             */
+            proximaAbertura: string | null;
+            /**
+             * Format: date-time
+             * @description Fim da faixa atual (ISO 8601), quando aberta.
+             */
+            fechaEm: string | null;
+            nomeLoja: string;
+            aberta: boolean;
+        };
+        ProdutoCardapioDto: {
+            descricao: string | null;
+            imagemUrl: string | null;
+            id: number;
+            nome: string;
+            precoCentavos: number;
+            /** @description Máximo de acompanhamentos (extras só contam se `regras.extrasContamNoLimite`). */
+            limiteAcompanhamentos: number;
+        };
+        CategoriaCardapioDto: {
+            id: number;
+            nome: string;
+            produtos: components["schemas"]["ProdutoCardapioDto"][];
+        };
+        CaldaDto: {
+            id: number;
+            nome: string;
+        };
+        ExtraDto: {
+            imagemUrl: string | null;
+            id: number;
+            nome: string;
+            precoCentavos: number;
+        };
+        AcompanhamentoDto: {
+            id: number;
+            nome: string;
+        };
+        RegrasMontagemDto: {
+            extrasContamNoLimite: boolean;
+            maxRepeticaoPorAdicional: number;
+            maxExtrasPorItem: number;
+        };
+        CardapioDto: {
+            categorias: components["schemas"]["CategoriaCardapioDto"][];
+            /** @description Ordem de exibição na montagem: calda → extras → acompanhamentos (RN-17). */
+            caldas: components["schemas"]["CaldaDto"][];
+            extras: components["schemas"]["ExtraDto"][];
+            acompanhamentos: components["schemas"]["AcompanhamentoDto"][];
+            regras: components["schemas"]["RegrasMontagemDto"];
+        };
+        BairroAtendidoDto: {
+            id: number;
+            nome: string;
+            taxaCentavos: number;
+        };
+        ConsultaCepDto: {
+            rua: string | null;
+            bairro: string | null;
+            cidade: string | null;
+            uf: string | null;
+            bairroAtendido: components["schemas"]["BairroAtendidoDto"] | null;
+            /** @description false quando o CEP não existe ou o ViaCEP não respondeu: o cliente escolhe o bairro na lista. */
+            encontrado: boolean;
+            cep: string;
+            /** @description false quando a loja configurou cidade/UF de entrega e o CEP é de outra cidade. */
+            cidadeAtendida: boolean;
+        };
+        BairroPublicoDto: {
+            id: number;
+            nome: string;
+            taxaCentavos: number;
         };
     };
     responses: never;
@@ -101,6 +248,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadinessDto"];
+                };
+            };
+        };
+    };
+    LojaController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LojaStatusDto"];
+                };
+            };
+        };
+    };
+    CardapioController_publico: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardapioDto"];
+                };
+            };
+        };
+    };
+    CepController_consultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cep: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultaCepDto"];
+                };
+            };
+        };
+    };
+    CepController_bairros: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BairroPublicoDto"][];
                 };
             };
         };
