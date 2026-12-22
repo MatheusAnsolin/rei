@@ -2,7 +2,7 @@
 Atualizado: 2026-12-22 14:00
 
 ## Estado atual
-Em andamento: CA-31 (fila e transições de status).
+Em andamento: CA-33 (CRUD do cardápio).
 Último "deploy": nenhum ambiente publicado ainda (a demo por túnel é o CA-44).
 CI: `api1` verde (run 51118989294); `rei` verde (run 51119225014: verify + e2e integrado).
 
@@ -30,7 +30,9 @@ CI: `api1` verde (run 51118989294); `rei` verde (run 51119225014: verify + e2e i
 
 ### Loja
 - [x] CA-30 `[api]`: `src/auth` (login/logout/me, guard global por prefixo `/admin`, throttler 5/min/IP); e2e `test/auth.e2e-spec.ts`
-- [ ] CA-31 · [ ] CA-32 · [ ] CA-33 · [ ] CA-34 · [ ] CA-35 · [ ] CA-36 · [ ] CA-37
+- [x] CA-31 `[api]`: `src/pedidos/admin-pedidos.*` + matriz pura `transicoes.ts`; unit `transicoes.spec.ts` (todos os pares × modalidade) + e2e `test/admin-pedidos.e2e-spec.ts`
+- [x] CA-32 `[api]`: `expirarVencidos()` (idempotente, atômico) + `ExpiracaoJob` (@Cron a cada minuto); verificado no e2e com relógio controlado (19:19:59 não expira, 19:21 expira) e boot do agendador no container
+- [ ] CA-33 · [ ] CA-33 · [ ] CA-34 · [ ] CA-35 · [ ] CA-36 · [ ] CA-37
 
 ### Integração e entrega
 - [ ] CA-40 · [ ] CA-41 · [ ] CA-42 · [ ] CA-43 · [ ] CA-44
@@ -52,6 +54,9 @@ CI: `api1` verde (run 51118989294); `rei` verde (run 51119225014: verify + e2e i
 - Telefone: aceita celular (11 dígitos, começa com 9) e fixo (10 dígitos), com ou sem +55/0.
 - Sessão: `@nestjs/jwt` (pacote oficial; ADR 0004 já previa JWT em cookie). O cookie é lido sem `cookie-parser`. Sessão de 12 h.
 - **Pendências para o deploy (CA-42/CA-44):** gerar `JWT_SECRET` e `ADMIN_PASSWORD` próprios (o compose só tem padrões locais); configurar `trust proxy` atrás do Caddy/túnel para o limite de login contar o IP real.
+- "Confirmar pagamento" = transição `AGUARDANDO_PAGAMENTO → RECEBIDO`; vale mesmo após o prazo se a rotina ainda não expirou o pedido (a loja viu o dinheiro). Depois de `EXPIRADO`, é final.
+- Mudança de status é atômica (`updateMany` com o status esperado): duas abas do painel ou a rotina de expiração não sobrescrevem uma à outra (409).
+- O export do OpenAPI falha se houver DTO com nome repetido (colisão `AcompanhamentoDto` cardápio × pedido encontrada e corrigida).
 - Paleta visual própria (açaí roxo + acento verde): os CSS de tokens do legado estavam vazios.
 
 ## Diário curto

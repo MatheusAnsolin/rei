@@ -140,6 +140,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fila de pedidos (padrão: os em andamento), mais antigos primeiro. */
+        get: operations["AdminPedidosController_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pedidos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminPedidosController_detalhe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pedidos/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aceitar, recusar, avançar, confirmar pagamento (para RECEBIDO) ou cancelar. */
+        post: operations["AdminPedidosController_mudarStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/login": {
         parameters: {
             query?: never;
@@ -251,26 +301,8 @@ export interface components {
             precoCentavos: number;
         };
         AcompanhamentoDto: {
-            /** @enum {string} */
-            status: "AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO";
-            /** @enum {string} */
-            modalidade: "ENTREGA" | "RETIRADA";
-            /** @enum {string} */
-            formaPagamento: "PIX_AGORA" | "PIX_NO_RECEBIMENTO" | "CARTAO_NO_RECEBIMENTO" | "DINHEIRO_NO_RECEBIMENTO";
-            trocoParaCentavos: number | null;
-            /** @description Só enquanto aguarda o pagamento. */
-            pixPayload: string | null;
-            /** Format: date-time */
-            pagamentoExpiraEm: string | null;
-            /** Format: date-time */
-            criadoEm: string;
-            codigo: string;
-            itens: components["schemas"]["ItemAcompanhamentoDto"][];
-            subtotalCentavos: number;
-            descontoCentavos: number;
-            taxaEntregaCentavos: number;
-            totalCentavos: number;
-            historico: components["schemas"]["EventoStatusDto"][];
+            id: number;
+            nome: string;
         };
         RegrasMontagemDto: {
             extrasContamNoLimite: boolean;
@@ -394,6 +426,83 @@ export interface components {
             em: string;
             /** @description Motivo de recusa ou cancelamento. */
             motivo: string | null;
+        };
+        PedidoAcompanhamentoDto: {
+            /** @enum {string} */
+            status: "AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO";
+            /** @enum {string} */
+            modalidade: "ENTREGA" | "RETIRADA";
+            /** @enum {string} */
+            formaPagamento: "PIX_AGORA" | "PIX_NO_RECEBIMENTO" | "CARTAO_NO_RECEBIMENTO" | "DINHEIRO_NO_RECEBIMENTO";
+            trocoParaCentavos: number | null;
+            /** @description Só enquanto aguarda o pagamento. */
+            pixPayload: string | null;
+            /** Format: date-time */
+            pagamentoExpiraEm: string | null;
+            /** Format: date-time */
+            criadoEm: string;
+            codigo: string;
+            itens: components["schemas"]["ItemAcompanhamentoDto"][];
+            subtotalCentavos: number;
+            descontoCentavos: number;
+            taxaEntregaCentavos: number;
+            totalCentavos: number;
+            historico: components["schemas"]["EventoStatusDto"][];
+        };
+        EnderecoAdminDto: {
+            cep: string | null;
+            rua: string | null;
+            numero: string | null;
+            complemento: string | null;
+            bairro: string | null;
+            referencia: string | null;
+        };
+        ClienteAdminDto: {
+            nome: string;
+            /** @description E.164, para abrir o WhatsApp (RN-33). */
+            telefone: string;
+        };
+        EventoStatusAdminDto: {
+            /** @enum {string|null} */
+            de: "AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO" | null;
+            /** @enum {string} */
+            para: "AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO";
+            motivo: string | null;
+            /** Format: date-time */
+            em: string;
+            /** @description "cliente", "sistema" ou o e-mail de quem mudou (RN-26). */
+            autor: string;
+        };
+        PedidoAdminDto: {
+            /** @enum {string} */
+            status: "AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO";
+            /** @description Ações possíveis agora (um botão por item no painel). */
+            proximos: ("AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO")[];
+            /** @enum {string} */
+            modalidade: "ENTREGA" | "RETIRADA";
+            /** @enum {string} */
+            formaPagamento: "PIX_AGORA" | "PIX_NO_RECEBIMENTO" | "CARTAO_NO_RECEBIMENTO" | "DINHEIRO_NO_RECEBIMENTO";
+            trocoParaCentavos: number | null;
+            endereco: components["schemas"]["EnderecoAdminDto"] | null;
+            /** Format: date-time */
+            pagamentoExpiraEm: string | null;
+            /** Format: date-time */
+            criadoEm: string;
+            id: string;
+            codigo: string;
+            cliente: components["schemas"]["ClienteAdminDto"];
+            itens: components["schemas"]["ItemAcompanhamentoDto"][];
+            subtotalCentavos: number;
+            descontoCentavos: number;
+            taxaEntregaCentavos: number;
+            totalCentavos: number;
+            historico: components["schemas"]["EventoStatusAdminDto"][];
+        };
+        MudarStatusDto: {
+            /** @enum {string} */
+            para: "AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO";
+            /** @description Obrigatório para recusa e cancelamento (RN-21). */
+            motivo?: string;
         };
         LoginDto: {
             /** Format: email */
@@ -577,7 +686,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AcompanhamentoDto"];
+                    "application/json": components["schemas"]["PedidoAcompanhamentoDto"];
                 };
             };
             /** @description Token inexistente */
@@ -586,6 +695,102 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminPedidosController_listar: {
+        parameters: {
+            query?: {
+                /** @description Status desejados (repetir o parâmetro ou separar por vírgula). Padrão: os em andamento. */
+                status?: ("AGUARDANDO_PAGAMENTO" | "RECEBIDO" | "ACEITO" | "EM_PREPARO" | "SAIU_PARA_ENTREGA" | "PRONTO_PARA_RETIRADA" | "CONCLUIDO" | "EXPIRADO" | "RECUSADO" | "CANCELADO")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoAdminDto"][];
+                };
+            };
+        };
+    };
+    AdminPedidosController_detalhe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoAdminDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPedidosController_mudarStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MudarStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoAdminDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Transição inválida ou pedido alterado por outra pessoa */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Motivo obrigatório */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroRegraDto"];
+                };
             };
         };
     };
