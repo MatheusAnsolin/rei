@@ -2,9 +2,9 @@
 Atualizado: 2026-12-22 14:00
 
 ## Estado atual
-Em andamento: CA-30 (login da loja).
+Em andamento: CA-31 (fila e transições de status).
 Último "deploy": nenhum ambiente publicado ainda (a demo por túnel é o CA-44).
-CI: `api1` verde (run 51115694407: verify + docker); `rei` verde (run 51113720011).
+CI: `api1` verde (run 51118989294); `rei` verde (run 51119225014: verify + e2e integrado).
 
 ## Ordem planejada (dependências)
 1. API: CA-03 schema/seed → CA-05 OpenAPI + tipos → CA-10, CA-11 → CA-13, CA-21 → CA-12 → CA-14 → CA-30 → CA-31, CA-32 → CA-33, CA-34 → CA-37
@@ -29,7 +29,8 @@ CI: `api1` verde (run 51115694407: verify + docker); `rei` verde (run 5111372001
 - [ ] CA-15 · [ ] CA-16 · [ ] CA-17 · [ ] CA-18 · [ ] CA-19 · [ ] CA-20
 
 ### Loja
-- [ ] CA-30 · [ ] CA-31 · [ ] CA-32 · [ ] CA-33 · [ ] CA-34 · [ ] CA-35 · [ ] CA-36 · [ ] CA-37
+- [x] CA-30 `[api]`: `src/auth` (login/logout/me, guard global por prefixo `/admin`, throttler 5/min/IP); e2e `test/auth.e2e-spec.ts`
+- [ ] CA-31 · [ ] CA-32 · [ ] CA-33 · [ ] CA-34 · [ ] CA-35 · [ ] CA-36 · [ ] CA-37
 
 ### Integração e entrega
 - [ ] CA-40 · [ ] CA-41 · [ ] CA-42 · [ ] CA-43 · [ ] CA-44
@@ -49,6 +50,8 @@ CI: `api1` verde (run 51115694407: verify + docker); `rei` verde (run 5111372001
 - ValidationPipe descarta campos desconhecidos (antes rejeitava com 400): o exemplo da RN-10 pede que um `total` do navegador seja ignorado.
 - 422 traz todos os erros do formulário de uma vez (`erros[]` com o caminho do campo) para o checkout marcar cada campo (CA-18); loja fechada responde só esse erro.
 - Telefone: aceita celular (11 dígitos, começa com 9) e fixo (10 dígitos), com ou sem +55/0.
+- Sessão: `@nestjs/jwt` (pacote oficial; ADR 0004 já previa JWT em cookie). O cookie é lido sem `cookie-parser`. Sessão de 12 h.
+- **Pendências para o deploy (CA-42/CA-44):** gerar `JWT_SECRET` e `ADMIN_PASSWORD` próprios (o compose só tem padrões locais); configurar `trust proxy` atrás do Caddy/túnel para o limite de login contar o IP real.
 - Paleta visual própria (açaí roxo + acento verde): os CSS de tokens do legado estavam vazios.
 
 ## Diário curto
