@@ -1,8 +1,8 @@
 # Progresso: v1.0
-Atualizado: 2026-12-22 14:00
+Atualizado: 2026-12-23 01:20
 
 ## Estado atual
-Em andamento: CA-33 (CRUD do cardápio).
+Em andamento: CA-34 (configurações da loja).
 Último "deploy": nenhum ambiente publicado ainda (a demo por túnel é o CA-44).
 CI: `api1` verde (run 51118989294); `rei` verde (run 51119225014: verify + e2e integrado).
 
@@ -32,7 +32,8 @@ CI: `api1` verde (run 51118989294); `rei` verde (run 51119225014: verify + e2e i
 - [x] CA-30 `[api]`: `src/auth` (login/logout/me, guard global por prefixo `/admin`, throttler 5/min/IP); e2e `test/auth.e2e-spec.ts`
 - [x] CA-31 `[api]`: `src/pedidos/admin-pedidos.*` + matriz pura `transicoes.ts`; unit `transicoes.spec.ts` (todos os pares × modalidade) + e2e `test/admin-pedidos.e2e-spec.ts`
 - [x] CA-32 `[api]`: `expirarVencidos()` (idempotente, atômico) + `ExpiracaoJob` (@Cron a cada minuto); verificado no e2e com relógio controlado (19:19:59 não expira, 19:21 expira) e boot do agendador no container
-- [ ] CA-33 · [ ] CA-33 · [ ] CA-34 · [ ] CA-35 · [ ] CA-36 · [ ] CA-37
+- [x] CA-33 `[api]`: `src/cardapio/admin/*` (ADR 0012 aceita) + regras puras `regras-cardapio.ts`; e2e `test/admin-cardapio.e2e-spec.ts` (CRUD, 401, 409 nome/vendido, ordem refletida no `/cardapio`, preço alterado sem mudar pedido anterior); api1 `809bdbd`
+- [ ] CA-34 · [ ] CA-35 · [ ] CA-36 · [ ] CA-37
 
 ### Integração e entrega
 - [ ] CA-40 · [ ] CA-41 · [ ] CA-42 · [ ] CA-43 · [ ] CA-44
@@ -57,9 +58,11 @@ CI: `api1` verde (run 51118989294); `rei` verde (run 51119225014: verify + e2e i
 - "Confirmar pagamento" = transição `AGUARDANDO_PAGAMENTO → RECEBIDO`; vale mesmo após o prazo se a rotina ainda não expirou o pedido (a loja viu o dinheiro). Depois de `EXPIRADO`, é final.
 - Mudança de status é atômica (`updateMany` com o status esperado): duas abas do painel ou a rotina de expiração não sobrescrevem uma à outra (409).
 - O export do OpenAPI falha se houver DTO com nome repetido (colisão `AcompanhamentoDto` cardápio × pedido encontrada e corrigida).
+- CA-33: destaque (RN-39) **não** implementado: depende de aplicar as propostas de UX à v1.0 (precisa de coluna nova). O tipo de um adicional não muda depois de criado (campo ignorado no PATCH). Ordem é sempre a lista completa do grupo (categoria ou tipo), senão 422. Saída traz `vendido` para o painel decidir entre "excluir" e "desativar". Seletor de imagens lê `public/img/galeria.json` no web (ADR 0012), sem rota na API.
 - Paleta visual própria (açaí roxo + acento verde): os CSS de tokens do legado estavam vazios.
 
 ## Diário curto
 - 2026-12-21: análise do legado, regras, ADRs 0001–0007, especificação v1.0.
 - 2026-12-22: ADRs 0008–0010 (Pix nas duas modalidades, VPS + demo por túnel, endereço por CEP); v1.0 aprovada. Tag `legado-2025` nos dois repos e remoção do código antigo. Fundação: API (NestJS 12, Prisma 7, compose, Dockerfile, CI verde) e web (React 19, Vite 8, Tailwind 4, Vitest, Playwright com e2e integrado contra a API em container, axe sem violações graves).
 - 2026-12-22 (tarde): CA-05 a CA-21 da API (cardápio, status da loja, Pix BR Code, CEP).
+- 2026-12-23: ADR 0012 aceita (galeria fixa, pronta para upload). CA-33 entregue na API.

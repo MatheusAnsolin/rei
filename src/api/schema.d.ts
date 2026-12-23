@@ -72,6 +72,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/categorias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Todas as categorias, inclusive as inativas, na ordem de exibição. */
+        get: operations["AdminCategoriasController_listar"];
+        put?: never;
+        post: operations["AdminCategoriasController_criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/categorias/ordem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminCategoriasController_ordenar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/categorias/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Só categoria vazia. */
+        delete: operations["AdminCategoriasController_excluir"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminCategoriasController_atualizar"];
+        trace?: never;
+    };
+    "/admin/produtos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Todos os produtos (inclusive inativos), por categoria e ordem. */
+        get: operations["AdminProdutosController_listar"];
+        put?: never;
+        post: operations["AdminProdutosController_criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/produtos/ordem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Nova ordem dos produtos de uma categoria (todos eles). */
+        put: operations["AdminProdutosController_ordenar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/produtos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Só produto nunca vendido; os demais se desativam. */
+        delete: operations["AdminProdutosController_excluir"];
+        options?: never;
+        head?: never;
+        /** Atualização parcial. Mudar o preço não altera pedidos já feitos (RN-11). */
+        patch: operations["AdminProdutosController_atualizar"];
+        trace?: never;
+    };
+    "/admin/adicionais": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caldas, extras e acompanhamentos (inclusive inativos), por tipo e ordem. */
+        get: operations["AdminAdicionaisController_listar"];
+        put?: never;
+        post: operations["AdminAdicionaisController_criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/adicionais/ordem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Nova ordem dos itens de um tipo (todos eles). */
+        put: operations["AdminAdicionaisController_ordenar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/adicionais/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AdminAdicionaisController_excluir"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminAdicionaisController_atualizar"];
+        trace?: never;
+    };
     "/cep/{cep}": {
         parameters: {
             query?: never;
@@ -317,6 +469,113 @@ export interface components {
             acompanhamentos: components["schemas"]["AcompanhamentoDto"][];
             regras: components["schemas"]["RegrasMontagemDto"];
         };
+        CategoriaAdminDto: {
+            id: number;
+            nome: string;
+            ordem: number;
+            ativo: boolean;
+            /** @description Produtos na categoria, ativos ou não (só a categoria vazia pode ser excluída). */
+            totalProdutos: number;
+        };
+        SalvarCategoriaDto: {
+            nome: string;
+            ativo?: boolean;
+        };
+        NovaOrdemDto: {
+            /** @description Todos os itens do grupo, na nova ordem de exibição (RN-17). */
+            ids: number[];
+        };
+        ErroCampoDto: {
+            /** @description Caminho do campo, ex.: `cliente.telefone`, `itens[0].adicionais`. */
+            campo: string;
+            mensagem: string;
+        };
+        ErroRegraDto: {
+            statusCode: number;
+            error: string;
+            /** @description Primeira mensagem, pronta para exibir. */
+            message: string;
+            erros: components["schemas"]["ErroCampoDto"][];
+        };
+        AtualizarCategoriaDto: {
+            nome?: string;
+            ativo?: boolean;
+        };
+        ProdutoAdminDto: {
+            descricao: string | null;
+            imagemUrl: string | null;
+            id: number;
+            categoriaId: number;
+            nome: string;
+            precoCentavos: number;
+            limiteAcompanhamentos: number;
+            ordem: number;
+            ativo: boolean;
+            /** @description Já apareceu em algum pedido: não pode ser excluído, só desativado. */
+            vendido: boolean;
+        };
+        SalvarProdutoDto: {
+            descricao?: string | null;
+            /**
+             * @description `null` = sem foto (placeholder no web). Só a galeria fixa na v1 (ADR 0012).
+             * @example /img/acai.png
+             */
+            imagemUrl?: string | null;
+            categoriaId: number;
+            nome: string;
+            /** @description Centavos, inteiro ≥ 0. */
+            precoCentavos: number;
+            /** @description RN-02: máximo de acompanhamentos grátis. */
+            limiteAcompanhamentos: number;
+            /** @description `false` = esgotado/pausado: some do cardápio do cliente (RN-08). */
+            ativo?: boolean;
+        };
+        AtualizarProdutoDto: {
+            descricao?: string | null;
+            /**
+             * @description `null` = sem foto (placeholder no web). Só a galeria fixa na v1 (ADR 0012).
+             * @example /img/acai.png
+             */
+            imagemUrl?: string | null;
+            categoriaId?: number;
+            nome?: string;
+            /** @description Centavos, inteiro ≥ 0. */
+            precoCentavos?: number;
+            /** @description RN-02: máximo de acompanhamentos grátis. */
+            limiteAcompanhamentos?: number;
+            /** @description `false` = esgotado/pausado: some do cardápio do cliente (RN-08). */
+            ativo?: boolean;
+        };
+        AdicionalAdminDto: {
+            /** @enum {string} */
+            tipo: "CALDA" | "EXTRA" | "ACOMPANHAMENTO";
+            imagemUrl: string | null;
+            id: number;
+            nome: string;
+            precoCentavos: number;
+            ordem: number;
+            ativo: boolean;
+            /** @description Já apareceu em algum pedido: não pode ser excluído, só desativado. */
+            vendido: boolean;
+        };
+        SalvarAdicionalDto: {
+            /** @enum {string} */
+            tipo: "CALDA" | "EXTRA" | "ACOMPANHAMENTO";
+            /** @example /img/morango.png */
+            imagemUrl?: string | null;
+            nome: string;
+            /** @description Só extra tem preço; calda e acompanhamento são grátis (RN-06). Padrão: 0. */
+            precoCentavos?: number;
+            ativo?: boolean;
+        };
+        AtualizarAdicionalDto: {
+            /** @example /img/morango.png */
+            imagemUrl?: string | null;
+            nome?: string;
+            /** @description Só extra tem preço; calda e acompanhamento são grátis (RN-06). Padrão: 0. */
+            precoCentavos?: number;
+            ativo?: boolean;
+        };
         BairroAtendidoDto: {
             id: number;
             nome: string;
@@ -391,18 +650,6 @@ export interface components {
             descontoCentavos: number;
             taxaEntregaCentavos: number;
             totalCentavos: number;
-        };
-        ErroCampoDto: {
-            /** @description Caminho do campo, ex.: `cliente.telefone`, `itens[0].adicionais`. */
-            campo: string;
-            mensagem: string;
-        };
-        ErroRegraDto: {
-            statusCode: number;
-            error: string;
-            /** @description Primeira mensagem, pronta para exibir. */
-            message: string;
-            erros: components["schemas"]["ErroCampoDto"][];
         };
         AdicionalAcompanhamentoDto: {
             /** @enum {string} */
@@ -594,6 +841,492 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CardapioDto"];
+                };
+            };
+        };
+    };
+    AdminCategoriasController_listar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaAdminDto"][];
+                };
+            };
+        };
+    };
+    AdminCategoriasController_criar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvarCategoriaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaAdminDto"];
+                };
+            };
+            /** @description Nome repetido */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCategoriasController_ordenar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaOrdemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaAdminDto"][];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroRegraDto"];
+                };
+            };
+        };
+    };
+    AdminCategoriasController_excluir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A categoria tem produtos */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCategoriasController_atualizar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AtualizarCategoriaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaAdminDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nome repetido */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminProdutosController_listar: {
+        parameters: {
+            query?: {
+                categoriaId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoAdminDto"][];
+                };
+            };
+        };
+    };
+    AdminProdutosController_criar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvarProdutoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoAdminDto"];
+                };
+            };
+            /** @description Nome repetido */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroRegraDto"];
+                };
+            };
+        };
+    };
+    AdminProdutosController_ordenar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaOrdemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoAdminDto"][];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroRegraDto"];
+                };
+            };
+        };
+    };
+    AdminProdutosController_excluir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Já foi vendido */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminProdutosController_atualizar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AtualizarProdutoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoAdminDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nome repetido */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroRegraDto"];
+                };
+            };
+        };
+    };
+    AdminAdicionaisController_listar: {
+        parameters: {
+            query?: {
+                tipo?: "CALDA" | "EXTRA" | "ACOMPANHAMENTO";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdicionalAdminDto"][];
+                };
+            };
+        };
+    };
+    AdminAdicionaisController_criar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvarAdicionalDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdicionalAdminDto"];
+                };
+            };
+            /** @description Nome repetido no mesmo tipo */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroRegraDto"];
+                };
+            };
+        };
+    };
+    AdminAdicionaisController_ordenar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaOrdemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdicionalAdminDto"][];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroRegraDto"];
+                };
+            };
+        };
+    };
+    AdminAdicionaisController_excluir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Já foi vendido */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAdicionaisController_atualizar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AtualizarAdicionalDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdicionalAdminDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nome repetido no mesmo tipo */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroRegraDto"];
                 };
             };
         };
